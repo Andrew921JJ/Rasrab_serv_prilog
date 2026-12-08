@@ -7,9 +7,9 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_NAME}
     ports:
-      - "13306:5432" # Внешний 13306, внутренний 5432 (Postgres)
+      - "13306:5432"
     volumes:
-      - postgresdata:/var/lib/postgresql/data # Переименовали том
+      - postgresdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
       interval: 5s
@@ -29,15 +29,18 @@ services:
       SERVICE_NAME: ${SERVICE_NAME}
       SERVICE_VERSION: ${SERVICE_VERSION}
       DB_HOST: ${DB_HOST}
-      DB_PORT: ${DB_PORT} # Внутри контейнера это будет 5432
+      DB_PORT: ${DB_PORT}
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME}
       DB_MAX_CONNS: ${DB_MAX_CONNS}
       DB_CONN_RETRIES: ${DB_CONN_RETRIES}
       DB_CONN_RETRY_DELAY: ${DB_CONN_RETRY_DELAY}
+      # --- ДОБАВЛЕНЫ JWT-ПЕРЕМЕННЫЕ ---
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_TTL: ${JWT_TTL}
     ports:
       - "${PORT}:5000"
 
 volumes:
-  postgresdata: # Новый том для Postgres
+  postgresdata:

@@ -19,6 +19,10 @@ class Config:
         self.SERVICE_NAME = os.getenv("SERVICE_NAME", "ChatService")
         self.SERVICE_VERSION = os.getenv("SERVICE_VERSION", "1.0.0")
 
+
+        self.JWT_SECRET = self._require("JWT_SECRET")
+        self.JWT_TTL = int(os.getenv("JWT_TTL", "3600"))
+
     @staticmethod
     def _require(name: str) -> str:
         value = os.getenv(name)

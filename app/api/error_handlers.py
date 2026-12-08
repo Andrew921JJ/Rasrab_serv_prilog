@@ -4,6 +4,8 @@ from app.domain.errors import ErrNotFound, ErrAlreadyExists, ErrConflict, ErrInv
 import logging
 import uuid
 
+from werkzeug.exceptions import NotFound  # <--- Импорт
+
 logger = logging.getLogger(__name__)
 
 def register_error_handlers(app):
@@ -65,3 +67,12 @@ def register_error_handlers(app):
         logger.exception(f"Internal Server Error [Request ID: {req_id}]: {str(e)}")
         # Клиент видит только общее сообщение
         return make_error_response("INTERNAL_SERVER_ERROR", "Внутренняя ошибка сервера", 500)
+
+    
+
+# ... внутри register_error_handlers ...
+
+    @app.errorhandler(NotFound)
+    def handle_not_found_route(e):
+        # Возвращаем 404 с единым форматом ошибки
+        return make_error_response("NOT_FOUND", "Запрашиваемый ресурс не найден", 404)

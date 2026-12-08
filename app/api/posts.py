@@ -7,6 +7,16 @@ posts_bp = Blueprint('posts', __name__)
 def get_post_service():
     return PostService(current_app.config['POST_REPO'])
 
+from flask import g, jsonify
+
+@posts_bp.route('/admin/stats', methods=['GET'])
+def admin_stats():
+    # Проверяем роль пользователя из токена (g.current_user заполняется в middleware)
+    if g.current_user.get('role') != 'admin':
+        return jsonify({"error": {"code": "FORBIDDEN", "message": "Недостаточно прав"}}), 403
+    return jsonify({"stats": "secret data"})
+
+
 @posts_bp.route('/', methods=['GET'])
 def list_posts():
     limit = int(request.args.get('limit', 10))

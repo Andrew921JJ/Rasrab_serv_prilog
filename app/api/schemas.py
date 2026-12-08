@@ -35,3 +35,21 @@ class CommentCreateSchema(BaseModel):
         return self
     
     model_config = {"extra": "forbid"}
+
+    # ==========================================
+# СХЕМЫ ДЛЯ АУТЕНТИФИКАЦИИ (А2, А3)
+# ==========================================
+from pydantic import EmailStr # Импортируем EmailStr для валидации email
+
+class RegisterSchema(BaseModel):
+    username: str = Field(..., min_length=3, max_length=50)
+    email: EmailStr = Field(..., description="Валидный email")
+    password: str = Field(..., min_length=8, max_length=100)
+
+    model_config = {"extra": "forbid"}
+
+class LoginSchema(BaseModel):
+    email: EmailStr
+    password: str = Field(..., min_length=1)
+
+    model_config = {"extra": "forbid"}
