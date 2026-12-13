@@ -36,11 +36,19 @@ services:
       DB_MAX_CONNS: ${DB_MAX_CONNS}
       DB_CONN_RETRIES: ${DB_CONN_RETRIES}
       DB_CONN_RETRY_DELAY: ${DB_CONN_RETRY_DELAY}
-      # --- ДОБАВЛЕНЫ JWT-ПЕРЕМЕННЫЕ ---
       JWT_SECRET: ${JWT_SECRET}
       JWT_TTL: ${JWT_TTL}
     ports:
       - "${PORT}:5000"
+    # ==========================================
+    # HEALTHCHECK ДЛЯ ПРИЛОЖЕНИЯ (Требование Ф3)
+    # ==========================================
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s # Даем время на запуск приложения
 
 volumes:
   postgresdata:

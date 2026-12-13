@@ -7,11 +7,13 @@ from app.domain.models import User, Post, Comment
 from app.domain.repositories import IUserRepository, IPostRepository
 from app.domain.errors import ErrNotFound, ErrAlreadyExists, ErrConflict, ErrInvalidInput
 
+# ==========================================
+# РЕПОЗИТОРИЙ ДЛЯ ПОЛЬЗОВАТЕЛЕЙ
+# ==========================================
 class PgUserRepository(IUserRepository):
     def __init__(self, pool):
         self.pool = pool
 
-    # <--- ВАЖНО: Отступ выровнен с __init__ (4 пробела)
     def create(self, username: str, email: str, password_hash: str, role: str) -> User:
         user_id = str(uuid.uuid4())
         query = """
@@ -27,6 +29,7 @@ class PgUserRepository(IUserRepository):
                     return User(**row)
         except psycopg.errors.UniqueViolation:
             raise ErrAlreadyExists(f"Пользователь с email {email} уже существует")
+
     def get_by_id(self, user_id: str) -> User:
         query = "SELECT id, username, email, password_hash, role, created_at FROM users WHERE id = %s"
         with self.pool.connection() as conn:
@@ -82,23 +85,25 @@ class PgUserRepository(IUserRepository):
 
 
 # ==========================================
-# РЕАЛИЗАЦИЯ ДЛЯ ПОСТОВ
+# РЕПОЗИТОРИЙ ДЛЯ ПОСТОВ
 # ==========================================
 class PgPostRepository(IPostRepository):
     def __init__(self, pool):
         self.pool = pool
 
     def create(self, author_id: str, title: str, content: str, status: str = 'draft') -> Post:
-        post_id = str(uuid.uuid4()) # <--- ДОБАВЛЕНА генерация ID для поста
+        post_id = str(uuid.uuid4())
+        # Генерируем slug из title
+        slug = title.lower().replace(" ", "-").replace("_", "-")
         query = """
-            INSERT INTO posts (id, author_id, title, content, status)
-            VALUES (%s, %s, %s, %s, %s)
-            RETURNING id, author_id, title, content, status, created_at
+            INSERT INTO posts (id, author_id, title, slug, content, status)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            RETURNING id, author_id, title, slug, content, status, created_at
         """
         try:
             with self.pool.connection() as conn:
                 with conn.cursor(row_factory=dict_row) as cur:
-                    cur.execute(query, (post_id, author_id, title, content, status))
+                    cur.execute(query, (post_id, author_id, title, slug, content, status))
                     row = cur.fetchone()
                     return Post(**row)
         except psycopg.errors.ForeignKeyViolation:
@@ -107,7 +112,7 @@ class PgPostRepository(IPostRepository):
             raise ErrAlreadyExists(f"Пост с таким названием/слоганом уже существует")
 
     def get_by_id(self, post_id: str) -> Post:
-        query = "SELECT id, author_id, title, content, status, created_at FROM posts WHERE id = %s"
+        query = "SELECT id, author_id, title, slug, content, status, created_at FROM posts WHERE id = %s"
         with self.pool.connection() as conn:
             with conn.cursor(row_factory=dict_row) as cur:
                 cur.execute(query, (post_id,))
@@ -118,7 +123,7 @@ class PgPostRepository(IPostRepository):
 
     def list(self, limit: int, offset: int) -> List[Post]:
         query = """
-            SELECT id, author_id, title, content, status, created_at 
+            SELECT id, author_id, title, slug, content, status, created_at 
             FROM posts 
             ORDER BY created_at DESC 
             LIMIT %s OFFSET %s
@@ -140,7 +145,7 @@ class PgPostRepository(IPostRepository):
     # ДОПОЛНИТЕЛЬНОЕ ЗАДАНИЕ
     # ==========================================
     def create_comment_safe(self, post_id: str, user_id: str, content: str) -> str:
-        comment_id = str(uuid.uuid4()) # <--- ДОБАВЛЕНА генерация ID для комментария
+        comment_id = str(uuid.uuid4())
         with self.pool.connection() as conn:
             with conn.cursor() as cur:
                 cur.execute("SELECT id FROM posts WHERE id = %s FOR UPDATE", (post_id,))

@@ -16,6 +16,7 @@ class Post:
     id: str
     author_id: str
     title: str
+    slug: str
     content: str
     status: str
     created_at: datetime

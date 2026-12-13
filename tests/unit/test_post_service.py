@@ -19,10 +19,15 @@ def test_create_post_short_title():
 def test_create_post_success():
     # Arrange
     mock_repo = MagicMock()
-    # Имитируем успешный ответ от БД
+    # Имитируем успешный ответ от БД (ДОБАВЛЯЕМ slug!)
     mock_repo.create.return_value = Post(
-        id="post-1", author_id="user-1", title="Valid Title", 
-        content="Text", status="draft", created_at=None
+        id="post-1", 
+        author_id="user-1", 
+        title="Valid Title",
+        slug="valid-title",  # <--- ДОБАВЛЕНО ЭТО ПОЛЕ
+        content="Text", 
+        status="draft", 
+        created_at=None
     )
     service = PostService(mock_repo)
     
